@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>डिजिटल सारथी | लॉगिन और पासवर्ड गाइड</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    /* Light Mode (default: navy + white + soft accents) */
+    :root {
+      --bg-page: #F0F4F8;
+      --card-bg: #FFFFFF;
+      --text-primary: #1A2C3E;
+      --text-secondary: #2C4A6E;
+      --heading-color: #0A2F44;
+      --accent-soft: #E6F0F5;
+      --accent-border: #2C7DA0;
+      --icon-bg: #EFF6FA;
+      --analogy-bg: #F0F7FA;
+      --weak-bg: #FFEFED;
+      --weak-text: #B33B2C;
+      --strong-bg: #E0F2E9;
+      --strong-text: #2A6F4F;
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      --border-light: #DCE9F0;
+    }
+
+    /* Dark Mode */
+    body.dark {
+      --bg-page: #121826;
+      --card-bg: #1E2A3A;
+      --text-primary: #E2E8F0;
+      --text-secondary: #B9D0E5;
+      --heading-color: #D9EAFB;
+      --accent-soft: #253545;
+      --accent-border: #4B9FC7;
+      --icon-bg: #253545;
+      --analogy-bg: #253545;
+      --weak-bg: #3A2826;
+      --weak-text: #F4A582;
+      --strong-bg: #1E3A2F;
+      --strong-text: #8FD5B0;
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      --border-light: #2A3A4A;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, 'Noto Sans', 'Helvetica Neue', sans-serif;
+      line-height: 1.45;
+      padding: 20px 16px 50px 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    /* Header: title centered, toggle at right corner using flex */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+
+    .brand-centered {
+      text-align: center;
+    }
+
+    .brand-centered h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: var(--heading-color);
+      letter-spacing: -0.3px;
+      background: var(--card-bg);
+      display: inline-block;
+      padding: 8px 28px;
+      border-radius: 60px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Toggle positioned at right corner using absolute on large, but on small it adjusts */
+    .toggle-corner {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .toggle-switch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+      padding: 5px 14px;
+      border-radius: 48px;
+      box-shadow: var(--shadow);
+    }
+
+    .toggle-switch span {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #aaa;
+      border-radius: 34px;
+      transition: 0.2s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent-border);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    /* Two Cards Grid - more compact */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 28px;
+      margin: 16px 0 24px;
+    }
+
+    /* Card styling: clean, less padding but still spacious */
+    .card {
+      background: var(--card-bg);
+      border-radius: 32px;
+      padding: 26px 24px 30px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-light);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      background: var(--icon-bg);
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 28px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: var(--heading-color);
+      margin-bottom: 16px;
+      border-left: 4px solid var(--accent-border);
+      padding-left: 14px;
+    }
+
+    .card p {
+      font-size: 1.18rem;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .analogy {
+      background: var(--analogy-bg);
+      padding: 10px 16px;
+      border-radius: 24px;
+      font-size: 1.12rem;
+      margin: 12px 0;
+      color: var(--accent-border);
+      font-weight: 500;
+    }
+
+    .warning-message {
+      background: var(--analogy-bg);
+      border-left: 4px solid #F4A261;
+      padding: 12px 16px;
+      border-radius: 20px;
+      margin: 14px 0;
+      font-size: 1.1rem;
+    }
+
+    /* Rules list compact */
+    .rules-list {
+      list-style: none;
+      margin: 14px 0 12px;
+    }
+
+    .rules-list li {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      padding-left: 26px;
+      position: relative;
+      color: var(--text-primary);
+    }
+
+    .rules-list li::before {
+      content: "✓";
+      color: var(--accent-border);
+      font-weight: bold;
+      font-size: 1.1rem;
+      position: absolute;
+      left: 0;
+      top: -1px;
+    }
+
+    .example-box {
+      background: var(--accent-soft);
+      border-radius: 24px;
+      padding: 14px 16px;
+      margin-top: 16px;
+    }
+
+    .weak {
+      background: var(--weak-bg);
+      color: var(--weak-text);
+      padding: 4px 12px;
+      border-radius: 32px;
+      font-weight: 600;
+      display: inline-block;
+      font-size: 1rem;
+    }
+
+    .strong {
+      background: var(--strong-bg);
+      color: var(--strong-text);
+      padding: 4px 12px;
+      border-radius: 32px;
+      font-weight: 600;
+      display: inline-block;
+      font-size: 1rem;
+    }
+
+    .example-row {
+      margin: 8px 0;
+    }
+
+    hr {
+      margin: 14px 0;
+      border: 0;
+      height: 1px;
+      background: var(--border-light);
+    }
+
+    .small-note {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 36px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--border-light);
+      padding-top: 20px;
+    }
+
+    /* Responsive: adjust absolute toggle on small screens */
+    @media (max-width: 680px) {
+      .header {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+      .toggle-corner {
+        position: static;
+        transform: none;
+      }
+      .brand-centered h1 {
+        font-size: 1.6rem;
+        padding: 6px 20px;
+      }
+      .card h2 {
+        font-size: 1.5rem;
+      }
+      .card p, .analogy, .warning-message {
+        font-size: 1.05rem;
+      }
+      .rules-list li {
+        font-size: 1rem;
+      }
+      .card {
+        padding: 22px 20px 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header: Digital Saarthi centered, toggle at right corner -->
+  <div class="header">
+    <div class="brand-centered">
+      <h1>डिजिटल सारथी</h1>
+    </div>
+    <div class="toggle-corner">
+      <div class="toggle-switch">
+        <span>🌙</span>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle">
+          <span class="slider"></span>
+        </label>
+        <span>☀️</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWO COMPACT CARDS: पूरी जानकारी हिंदी में -->
+  <div class="cards-grid">
+    
+    <!-- CARD 1: लॉगिन + पासवर्ड + क्यों ज़रूरी (संक्षिप्त) -->
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <h2>लॉगिन और पासवर्ड की बुनियादी बातें</h2>
+      
+      <p><strong>लॉगिन क्या है?</strong> यह आपके अकाउंट में सुरक्षित रूप से प्रवेश करने का तरीका है। आप अपना ईमेल या यूजरनेम और पासवर्ड टाइप करते हैं।</p>
+      <div class="analogy">उदाहरण: "लॉगिन का मतलब है अपने अकाउंट में सुरक्षित रूप से प्रवेश करना"</div>
+      
+      <p><strong>पासवर्ड क्या है?</strong> एक गुप्त शब्द जो साबित करता है कि यह आप ही हैं। इसे निजी रखें।</p>
+      <div class="analogy">समझाइश: "पासवर्ड घर की चाबी की तरह है" — चाबी सिर्फ आपके पास होनी चाहिए।</div>
+      
+      <div class="warning-message">
+        <strong>मजबूत पासवर्ड क्यों ज़रूरी है?</strong> कमजोर पासवर्ड टूटे हुए ताले जैसा होता है। हैकर्स या अजनबी आपकी तस्वीरें, संदेश या निजी जानकारी चुरा सकते हैं। एक मजबूत पासवर्ड आपको सुरक्षित रखता है।
+      </div>
+      <p style="font-size:1.05rem;">हमेशा अपने लॉगिन और पासवर्ड की रक्षा करें। एक समझदार डिजिटल सारथी बनें।</p>
+    </div>
+
+    <!-- CARD 2: मजबूत पासवर्ड कैसे बनाएं (नियम + उदाहरण, कोई टेस्टिंग नहीं) -->
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <h2>मजबूत पासवर्ड बनाएं</h2>
+      <p><strong>समझदारी भरा तरीका:</strong> अपना नाम या जन्मतिथि इस्तेमाल न करें। अपनी पसंदीदा फिल्म, व्यंजन या फल के बारे में सोचें, फिर उसमें संख्याएं और चिह्न मिलाएं। अगर कोई अजनबी आपसे यह पूछे तो आपको पता चल जाएगा कि कुछ गड़बड़ है।</p>
+      
+      <ul class="rules-list">
+        <li>बड़े अक्षरों का इस्तेमाल करें (A, B, C)</li>
+        <li>छोटे अक्षरों का इस्तेमाल करें (a, b, c)</li>
+        <li>संख्याएं जोड़ें (0–9)</li>
+        <li>चिह्न जोड़ें (@, #, $, !, &)</li>
+        <li>अपना नाम, जन्मतिथि या आसान शब्दों से बचें</li>
+      </ul>
+      
+      <div class="example-box">
+        <div class="example-row"><span class="weak">कमजोर: sita123</span> (अंदाजा लगाना बहुत आसान)</div>
+        <div class="example-row"><span class="strong">मजबूत: @Sunshine98</span> (बड़ा अक्षर + छोटा अक्षर + चिह्न + संख्या)</div>
+        <hr>
+        <p><strong>और मजबूत उदाहरण:</strong> MangoTree#88 , Pizza$Lover77 , BlueBerry@42</p>
+        <div class="small-note">लंबे पासवर्ड और भी मजबूत होते हैं। इसे याद रखने योग्य बनाएं लेकिन दूसरों के लिए कठिन।</div>
+      </div>
+      <p style="margin-top: 12px; font-size:1.05rem;">एक मजबूत पासवर्ड आपके ईमेल, बैंक और परिवार की तस्वीरों की सुरक्षा करता है। ऑनलाइन सुरक्षित रहें।</p>
+    </div>
+  </div>
+  
+  <footer>
+    डिजिटल सारथी — एक सुरक्षित डिजिटल जीवन के लिए सरल कदम। अपनी चाबियाँ सुरक्षित रखें।
+  </footer>
+</div>
+
+<script>
+  // Dark mode toggle with local storage
+  const toggleCheckbox = document.getElementById('darkModeToggle');
+  
+  if (localStorage.getItem('darkMode') === 'enabled') {
+    document.body.classList.add('dark');
+    toggleCheckbox.checked = true;
+  } else {
+    document.body.classList.remove('dark');
+    toggleCheckbox.checked = false;
+  }
+  
+  toggleCheckbox.addEventListener('change', function(e) {
+    if (e.target.checked) {
+      document.body.classList.add('dark');
+      localStorage.setItem('darkMode', 'enabled');
+    } else {
+      document.body.classList.remove('dark');
+      localStorage.setItem('darkMode', 'disabled');
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover"
+    />
+    <title>Guardian Path | Digital Safety Platform</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          sans-serif;
+      }
+
+      /* ========== DARK MODE (DEFAULT) ========== */
+      body {
+        min-height: 100vh;
+        width: 100%;
+        background: radial-gradient(circle at 10% 20%, #0a0f1e, #03050b);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        margin: 0;
+        position: relative;
+        overflow-x: hidden;
+        overflow-y: auto;
+        transition:
+          background 0.3s ease,
+          background-image 0.3s ease;
+      }
+
+      /* animated gradient overlay - dark mode only visible in dark, light mode we adjust */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at 70% 30%,
+          rgba(79, 70, 229, 0.15),
+          rgba(0, 0, 0, 0) 70%
+        );
+        pointer-events: none;
+        z-index: 0;
+        animation: slowDrift 12s infinite alternate;
+        transition: opacity 0.3s ease;
+      }
+
+      @keyframes slowDrift {
+        0% {
+          opacity: 0.4;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0.9;
+          transform: scale(1.1);
+        }
+      }
+
+      /* LIGHT MODE STYLES - only changes background, card bg, text colors, but preserves all original UI design */
+      body.light-mode {
+        background: radial-gradient(circle at 10% 20%, #e0e7ff, #cbd5e1);
+      }
+      body.light-mode::before {
+        background: radial-gradient(
+          circle at 70% 30%,
+          rgba(100, 80, 230, 0.2),
+          rgba(0, 0, 0, 0) 70%
+        );
+        opacity: 0.6;
+      }
+      body.light-mode .glass-card {
+        background: rgba(245, 245, 255, 0.85);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(100, 80, 230, 0.4);
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+      }
+      body.light-mode label {
+        color: #1e1f2c;
+      }
+      body.light-mode h2 {
+        background: linear-gradient(135deg, #1f1a4e, #3b2e8a);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      body.light-mode p {
+        color: #2d3a5e !important;
+      }
+      body.light-mode input,
+      body.light-mode .gender-group {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        color: #111;
+      }
+      body.light-mode input:focus {
+        border-color: #6c5ce7;
+        background: white;
+      }
+      body.light-mode .step-circle {
+        background: rgba(220, 220, 245, 0.9);
+        color: #2d2f5e;
+        border-color: #b9b0ff;
+      }
+      body.light-mode .step-item.active .step-circle {
+        background: #6c5ce7;
+        color: white;
+      }
+      body.light-mode .step-label {
+        color: #2c3e66;
+      }
+      body.light-mode .btn-secondary {
+        background: rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        color: #1f2937;
+      }
+      body.light-mode .toggle-pwd {
+        color: #4b5563;
+      }
+      body.light-mode .error-msg {
+        color: #dc2626;
+      }
+      body.light-mode .gender-option input {
+        accent-color: #6c5ce7;
+      }
+      body.light-mode .step-line {
+        background: rgba(0, 0, 0, 0.2);
+      }
+      body.light-mode .step-line.fill {
+        background: #6c5ce7;
+      }
+
+      /* main glass card container - PERFECTLY CENTERED & SIZED (unchanged) */
+      .glass-card {
+        background: rgba(15, 20, 35, 0.55);
+        backdrop-filter: blur(14px);
+        border-radius: 2.5rem;
+        padding: 2rem;
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        box-shadow:
+          0 25px 45px rgba(0, 0, 0, 0.4),
+          0 0 0 1px rgba(255, 255, 255, 0.08);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(120, 100, 255, 0.3);
+        z-index: 2;
+        position: relative;
+      }
+
+      /* theme toggle button - small, minimal, does not affect original design */
+      .theme-toggle {
+        position: absolute;
+        top: 1.2rem;
+        right: 1.2rem;
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        border-radius: 3rem;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.2s;
+        z-index: 10;
+        color: #ffdd99;
+      }
+      .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+      body.light-mode .theme-toggle {
+        background: rgba(0, 0, 0, 0.1);
+        color: #f59e0b;
+      }
+
+      /* progress steps - only visual, unchanged */
+      .steps-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        position: relative;
+        max-width: 70%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 2;
+        background: transparent;
+      }
+
+      .step-circle {
+        width: 44px;
+        height: 44px;
+        background: rgba(30, 35, 55, 0.8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.3rem;
+        color: #aaa;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.2s;
+        backdrop-filter: blur(4px);
+      }
+
+      .step-item.active .step-circle {
+        background: #6c5ce7;
+        color: white;
+        box-shadow: 0 0 12px #6c5ce7;
+        border-color: #b2a4ff;
+      }
+
+      .step-item.completed .step-circle {
+        background: #10b981;
+        color: white;
+        box-shadow: 0 0 8px #34d399;
+      }
+
+      .step-label {
+        font-size: 0.75rem;
+        margin-top: 8px;
+        color: #ccc;
+        font-weight: 500;
+      }
+
+      .step-line {
+        flex: 1;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.2);
+        margin: 0 10px;
+        transition: background 0.3s;
+      }
+
+      .step-line.fill {
+        background: #6c5ce7;
+        box-shadow: 0 0 6px #8b7cff;
+      }
+
+      /* form panels */
+      .form-panel {
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+      }
+
+      .form-panel.hidden {
+        display: none;
+      }
+
+      .form-group {
+        margin-bottom: 1.25rem;
+      }
+
+      label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #e2e8ff;
+        letter-spacing: 0.3px;
+      }
+
+      input,
+      .gender-group {
+        width: 100%;
+        background: rgba(10, 15, 28, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 1.2rem;
+        padding: 0.9rem 1.2rem;
+        font-size: 1rem;
+        color: white;
+        outline: none;
+        transition: all 0.2s;
+        backdrop-filter: blur(4px);
+      }
+
+      input:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+        background: rgba(20, 25, 45, 0.9);
+      }
+
+      .password-wrapper {
+        position: relative;
+      }
+
+      .toggle-pwd {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #bbb;
+        font-weight: bold;
+        background: none;
+        border: none;
+        font-size: 1rem;
+      }
+
+      /* gender radio group */
+      .gender-group {
+        display: flex;
+        gap: 1.2rem;
+        padding: 0.6rem 1rem;
+        background: rgba(10, 15, 28, 0.7);
+        border-radius: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .gender-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+      }
+
+      .gender-option input {
+        width: 18px;
+        height: 18px;
+        accent-color: #8b5cf6;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* buttons */
+      .btn {
+        background: linear-gradient(135deg, #6c5ce7, #4a3baf);
+        border: none;
+        padding: 0.9rem 1.8rem;
+        border-radius: 3rem;
+        font-weight: bold;
+        font-size: 1rem;
+        color: white;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        width: 100%;
+        margin-top: 0.5rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .btn:hover {
+        transform: scale(1.02);
+        box-shadow: 0 8px 20px rgba(108, 92, 231, 0.5);
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        transform: none;
+        cursor: not-allowed;
+      }
+
+      .error-msg {
+        color: #ffb4a2;
+        font-size: 0.75rem;
+        margin-top: 6px;
+        margin-left: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .success-screen {
+        text-align: center;
+        padding: 2rem 0;
+      }
+
+      .checkmark {
+        width: 90px;
+        height: 90px;
+        background: #10b981;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        animation: pop 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
+        box-shadow: 0 0 30px #10b981;
+      }
+
+      @keyframes pop {
+        0% {
+          transform: scale(0);
+          opacity: 0;
+        }
+        80% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top: 2px solid white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .flex-btns {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      h2 {
+        font-size: 1.7rem;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, #ffffff, #c7b9ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      hr {
+        border-color: rgba(255, 255, 255, 0.1);
+        margin: 1rem 0;
+      }
+
+      /* toggle link style (minimal) */
+      .auth-toggle {
+        text-align: center;
+        margin-top: 1.2rem;
+        font-size: 0.9rem;
+        color: #b9c3e6;
+      }
+      .auth-toggle span {
+        color: #a78bfa;
+        cursor: pointer;
+        font-weight: 600;
+        margin-left: 6px;
+        text-decoration: underline;
+      }
+      .auth-toggle span:hover {
+        color: #c4b5fd;
+      }
+      body.light-mode .auth-toggle {
+        color: #2c3e66;
+      }
+      body.light-mode .auth-toggle span {
+        color: #5b4bc4;
+      }
+
+      /* responsive unchanged */
+      @media (max-width: 640px) {
+        body {
+          padding: 0.75rem;
+        }
+        .glass-card {
+          max-width: 100%;
+          padding: 1.5rem;
+          border-radius: 1.8rem;
+        }
+        .steps-container {
+          max-width: 85%;
+          margin-bottom: 1.5rem;
+        }
+        .step-circle {
+          width: 38px;
+          height: 38px;
+          font-size: 1rem;
+        }
+        .step-label {
+          font-size: 0.65rem;
+        }
+        .gender-group {
+          gap: 0.8rem;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+        h2 {
+          font-size: 1.4rem;
+        }
+        .btn {
+          padding: 0.8rem 1.2rem;
+          font-size: 0.9rem;
+        }
+        input,
+        .gender-group {
+          padding: 0.75rem 1rem;
+          font-size: 0.9rem;
+        }
+        .checkmark {
+          width: 70px;
+          height: 70px;
+        }
+        .theme-toggle {
+          top: 0.8rem;
+          right: 0.8rem;
+          width: 34px;
+          height: 34px;
+          font-size: 1rem;
+        }
+      }
+      @media (max-width: 480px) {
+        .glass-card {
+          padding: 1.25rem;
+        }
+        .step-circle {
+          width: 34px;
+          height: 34px;
+          font-size: 0.9rem;
+        }
+        .gender-group {
+          gap: 0.6rem;
+        }
+        .gender-option {
+          font-size: 0.8rem;
+        }
+      }
+    </style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="glass-card">
+      <!-- Theme toggle button (dark/light) -->
+      <button
+        class="theme-toggle"
+        id="themeToggleBtn"
+        aria-label="Toggle theme"
+      >
+        🌙
+      </button>
+
+      <!-- SIGNUP FORM PANEL (visible by default) -->
+      <div id="signupPanel" class="form-panel">
+        <h2>DIGITAL Sarthi</h2>
+        <p style="color: #b9c3e6; margin-bottom: 1.5rem">Your Digital Guide</p>
+
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input
+            type="text"
+            id="signupFullName"
+            placeholder="e.g., Ramesh Gupta"
+            autocomplete="off"
+          />
+          <div id="signupNameError" class="error-msg"></div>
+        </div>
+
+        <!-- Gender radio group -->
+        <div class="form-group">
+          <label>Gender *</label>
+          <div class="gender-group">
+            <label class="gender-option">
+              <input type="radio" name="signupGender" value="Male" /> Male
+            </label>
+            <label class="gender-option">
+              <input type="radio" name="signupGender" value="Female" /> Female
+            </label>
+            <label class="gender-option">
+              <input type="radio" name="signupGender" value="Other" /> Other
+            </label>
+          </div>
+          <div id="signupGenderError" class="error-msg"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input
+            type="tel"
+            id="signupPhone"
+            placeholder="+91 9876543210"
+            autocomplete="off"
+          />
+          <div id="signupPhoneError" class="error-msg"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Password *</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="signupPassword"
+              placeholder="Create strong password"
+            />
+            <button type="button" class="toggle-pwd" id="toggleSignupPwd">
+              👁️
+            </button>
+          </div>
+          <div id="signupPasswordError" class="error-msg"></div>
+        </div>
+
+        <button class="btn" id="signupSubmitBtn">→ Create Account</button>
+        <div id="signupGlobalError" class="error-msg"></div>
+        <div class="auth-toggle">
+          Already have an account? <span id="switchToLoginBtn">Login</span>
+        </div>
+      </div>
+
+      <!-- LOGIN FORM PANEL (hidden by default) -->
+      <div id="loginPanel" class="form-panel hidden">
+        <h2>Welcome Back</h2>
+        <p style="color: #b9c3e6; margin-bottom: 1.5rem">
+          Login to access your dashboard
+        </p>
+
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input
+            type="tel"
+            id="loginPhone"
+            placeholder="+91 9876543210"
+            autocomplete="off"
+          />
+          <div id="loginPhoneError" class="error-msg"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Password *</label>
+          <div class="password-wrapper">
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Enter your password"
+            />
+            <button type="button" class="toggle-pwd" id="toggleLoginPwd">
+              👁️
+            </button>
+          </div>
+          <div id="loginPasswordError" class="error-msg"></div>
+        </div>
+
+        <button class="btn" id="loginSubmitBtn">🚀 Login</button>
+        <div id="loginGlobalError" class="error-msg"></div>
+        <div class="auth-toggle">
+          Don't have an account? <span id="switchToSignupBtn">Signup</span>
+        </div>
+      </div>
+
+      <!-- SUCCESS PANEL (for signup completion) -->
+      <div id="step2Panel" class="form-panel hidden">
+        <div class="success-screen">
+          <div class="checkmark">
+            <svg
+              width="50"
+              height="50"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h2 style="font-size: 2rem">Welcome, Guardian!</h2>
+          <p style="color: #cbd5ff; margin: 1rem 0">
+            You're now ready to explore<br />
+            <strong>The Guardian Path</strong> sandbox modules.
+          </p>
+          <button
+            class="btn"
+            id="resetAfterSuccessBtn"
+            style="background: #3b2e8a"
+          >
+            🌟 Start Learning
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ======================== DOM Elements ========================
+      const signupGlobalErr = document.getElementById("signupGlobalError");
+      const loginGlobalErr = document.getElementById("loginGlobalError");
+      // Panels
+      const signupPanel = document.getElementById("signupPanel");
+      const loginPanel = document.getElementById("loginPanel");
+      const step2Panel = document.getElementById("step2Panel");
+      const step1Indicator = document.getElementById("step1Indicator");
+      const step2Indicator = document.getElementById("step2Indicator");
+      const line1 = document.getElementById("line1");
+
+      // Signup fields
+      const signupFullName = document.getElementById("signupFullName");
+      const signupGenderRadios = document.querySelectorAll(
+        'input[name="signupGender"]',
+      );
+      const signupPhone = document.getElementById("signupPhone");
+      const signupPassword = document.getElementById("signupPassword");
+      const signupSubmitBtn = document.getElementById("signupSubmitBtn");
+      // Error spans
+      const signupNameErr = document.getElementById("signupNameError");
+      const signupGenderErr = document.getElementById("signupGenderError");
+      const signupPhoneErr = document.getElementById("signupPhoneError");
+      const signupPasswordErr = document.getElementById("signupPasswordError");
+
+      // Login fields
+      const loginPhone = document.getElementById("loginPhone");
+      const loginPassword = document.getElementById("loginPassword");
+      const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+      const loginPhoneErr = document.getElementById("loginPhoneError");
+      const loginPasswordErr = document.getElementById("loginPasswordError");
+
+      // Toggle buttons
+      const switchToLoginBtn = document.getElementById("switchToLoginBtn");
+      const switchToSignupBtn = document.getElementById("switchToSignupBtn");
+      const resetAfterSuccessBtn = document.getElementById(
+        "resetAfterSuccessBtn",
+      );
+
+      // Password toggles
+      const toggleSignupPwd = document.getElementById("toggleSignupPwd");
+      const toggleLoginPwd = document.getElementById("toggleLoginPwd");
+
+      // Theme toggle
+      const themeToggle = document.getElementById("themeToggleBtn");
+
+      // API URL
+      const API_BASE = "http://localhost:5000/api";
+
+      // UI Helpers
+      function showError(element, msg) {
+        element.innerHTML = `⚠️ ${msg}`;
+        setTimeout(() => {
+          if (element.innerHTML === `⚠️ ${msg}`) element.innerHTML = "";
+        }, 5000);
+      }
+      function clearErrors() {
+        signupNameErr.innerHTML = "";
+        signupGenderErr.innerHTML = "";
+        signupPhoneErr.innerHTML = "";
+        signupPasswordErr.innerHTML = "";
+        signupGlobalErr.innerHTML = ""; // ✅ NEW
+
+        loginPhoneErr.innerHTML = "";
+        loginPasswordErr.innerHTML = "";
+        loginGlobalErr.innerHTML = ""; // ✅ NEW
+      }
+
+      // Switch between Signup and Login (preserve step UI for success only)
+      function showSignupForm() {
+        signupPanel.classList.remove("hidden");
+        loginPanel.classList.add("hidden");
+        step2Panel.classList.add("hidden");
+        // reset progress UI for signup (step 1 active)
+        step1Indicator.classList.add("active");
+        step1Indicator.classList.remove("completed");
+        step2Indicator.classList.remove("active", "completed");
+        line1.classList.remove("fill");
+        clearErrors();
+      }
+
+      function showLoginForm() {
+        signupPanel.classList.add("hidden");
+        loginPanel.classList.remove("hidden");
+        step2Panel.classList.add("hidden");
+        // hide progress indicator when login visible (optional, but we keep steps but inactive style)
+        step1Indicator.classList.remove("active", "completed");
+        step2Indicator.classList.remove("active", "completed");
+        line1.classList.remove("fill");
+        clearErrors();
+      }
+
+      function showSuccessPanel() {
+        signupPanel.classList.add("hidden");
+        loginPanel.classList.add("hidden");
+        step2Panel.classList.remove("hidden");
+        step1Indicator.classList.add("completed");
+        step2Indicator.classList.add("active");
+        line1.classList.add("fill");
+      }
+
+      function resetToSignupAfterSuccess() {
+        // reset signup fields
+        signupFullName.value = "";
+        signupPhone.value = "";
+        signupPassword.value = "";
+        signupGenderRadios.forEach((r) => (r.checked = false));
+        showSignupForm();
+      }
+
+      // Helper to set button loading state
+      function setLoading(btn, isLoading, originalText) {
+        if (isLoading) {
+          btn.disabled = true;
+          btn.innerHTML = `<div class="spinner"></div> ${originalText === "Login" ? "Logging in..." : "Creating account..."}`;
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        }
+      }
+
+      // ========== SIGNUP VALIDATION ==========
+      function validateSignup() {
+        let valid = true;
+        const name = signupFullName.value.trim();
+        const phone = signupPhone.value.trim();
+        const pwd = signupPassword.value;
+        let selectedGender = null;
+        signupGenderRadios.forEach((r) => {
+          if (r.checked) selectedGender = r.value;
+        });
+
+        if (!name) {
+          showError(signupNameErr, "Full name required");
+          valid = false;
+        } else if (name.length < 2) {
+          showError(signupNameErr, "Name at least 2 chars");
+          valid = false;
+        } else signupNameErr.innerHTML = "";
+
+        if (!phone) {
+          showError(signupPhoneErr, "Phone number required");
+          valid = false;
+        } else if (
+          !phone.match(/^[0-9+\-\s()]{10,15}$/) ||
+          phone.replace(/\D/g, "").length < 10
+        ) {
+          showError(signupPhoneErr, "Valid mobile number (min 10 digits)");
+          valid = false;
+        } else signupPhoneErr.innerHTML = "";
+
+        if (!pwd) {
+          showError(signupPasswordErr, "Password required");
+          valid = false;
+        } else if (pwd.length < 6) {
+          showError(signupPasswordErr, "Password min 6 characters");
+          valid = false;
+        } else signupPasswordErr.innerHTML = "";
+
+        if (!selectedGender) {
+          showError(signupGenderErr, "Select gender");
+          valid = false;
+        } else signupGenderErr.innerHTML = "";
+
+        return valid;
+      }
+
+      // ========== FIXED: SIGNUP API CALL ==========
+      // CHANGES: Added alert("Signup successful") + switch to login form + clear errors
+      async function handleSignup() {
+        if (!validateSignup()) return;
+
+        const name = signupFullName.value.trim();
+        const phone = signupPhone.value.trim();
+        const password = signupPassword.value;
+
+        let gender = "";
+        signupGenderRadios.forEach((r) => {
+          if (r.checked) gender = r.value;
+        });
+
+        setLoading(signupSubmitBtn, true, "→ Create Account");
+
+        try {
+          const res = await fetch(`${API_BASE}/auth/signup`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, phone, password, gender }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok && data.success) {
+            // store token (optional but good)
+            if (data.token) {
+              localStorage.setItem("guardian_token", data.token);
+            }
+
+            setLoading(signupSubmitBtn, false, "→ Create Account");
+            clearErrors();
+
+            // ✅ DIRECT REDIRECT (THIS IS THE MAIN CHANGE)
+            window.location.href = "dashboard.html";
+          } else {
+            setLoading(signupSubmitBtn, false, "→ Create Account");
+
+            const errMsg = data.message || data.error || "Signup failed";
+            showError(signupGlobalErr, errMsg);
+          }
+        } catch (err) {
+          console.error(err);
+
+          setLoading(signupSubmitBtn, false, "→ Create Account");
+
+          showError(
+            signupGlobalErr,
+            "Network error. Please check if backend server is running.",
+          );
+        }
+      }
+
+      // ========== FIXED: LOGIN API CALL ==========
+      // CHANGES:
+      // 1. On success → alert("Login successful") + redirect to dashboard.html + return
+      // 2. On failure → show error ONLY in message box
+      // 3. Clear error UI before showing success
+      async function handleLogin() {
+        const phone = loginPhone.value.trim();
+        const password = loginPassword.value;
+        let valid = true;
+
+        // Clear previous error messages before validation
+        loginPhoneErr.innerHTML = "";
+        loginPasswordErr.innerHTML = "";
+
+        if (!phone) {
+          showError(loginPhoneErr, "Phone number required");
+          valid = false;
+        }
+        if (!password) {
+          showError(loginPasswordErr, "Password required");
+          valid = false;
+        }
+        if (!valid) return;
+
+        setLoading(loginSubmitBtn, true, "🚀 Login");
+        try {
+          const res = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone, password }),
+          });
+          const data = await res.json();
+
+          if (res.ok) {
+            // ✅ FIX: Clear any error messages before showing success
+            loginPhoneErr.innerHTML = "";
+            loginPasswordErr.innerHTML = "";
+
+            // Store token if provided
+            if (data.token) localStorage.setItem("guardian_token", data.token);
+
+            // Reset button state before redirect
+            setLoading(loginSubmitBtn, false, "🚀 Login");
+
+            // ✅ FIX: Redirect to dashboard.html
+            window.location.href = "dashboard.html";
+
+            // ✅ FIX: Stop further execution
+            return;
+          } else {
+            setLoading(loginSubmitBtn, false, "🚀 Login");
+            // ✅ FIX: Error ONLY in message box, NOT as alert
+            const errMsg = data.message || data.error || "Invalid credentials";
+            showError(loginPhoneErr, errMsg);
+          }
+        } catch (err) {
+          console.error(err);
+          setLoading(loginSubmitBtn, false, "🚀 Login");
+
+          showError(
+            loginGlobalErr,
+            "Network error. Please check if backend server is running.",
+          );
+        }
+      }
+      // ========== DARK/LIGHT MODE TOGGLE ==========
+      function initTheme() {
+        const savedTheme = localStorage.getItem("guardian_theme");
+        if (savedTheme === "light") {
+          document.body.classList.add("light-mode");
+          themeToggle.innerHTML = "🌙";
+        } else {
+          document.body.classList.remove("light-mode");
+          themeToggle.innerHTML = "☀️";
+        }
+      }
+      function toggleTheme() {
+        if (document.body.classList.contains("light-mode")) {
+          document.body.classList.remove("light-mode");
+          localStorage.setItem("guardian_theme", "dark");
+          themeToggle.innerHTML = "☀️";
+        } else {
+          document.body.classList.add("light-mode");
+          localStorage.setItem("guardian_theme", "light");
+          themeToggle.innerHTML = "🌙";
+        }
+      }
+
+      // ========== EVENT LISTENERS ==========
+      signupSubmitBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        handleSignup();
+      });
+      loginSubmitBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        handleLogin();
+      });
+      switchToLoginBtn.addEventListener("click", () => showLoginForm());
+      switchToSignupBtn.addEventListener("click", () => showSignupForm());
+      resetAfterSuccessBtn.addEventListener("click", () =>
+        resetToSignupAfterSuccess(),
+      );
+
+      // Password visibility toggles
+      toggleSignupPwd.addEventListener("click", () => {
+        const type = signupPassword.type === "password" ? "text" : "password";
+        signupPassword.type = type;
+        toggleSignupPwd.textContent = type === "password" ? "👁️" : "🚫";
+      });
+      toggleLoginPwd.addEventListener("click", () => {
+        const type = loginPassword.type === "password" ? "text" : "password";
+        loginPassword.type = type;
+        toggleLoginPwd.textContent = type === "password" ? "👁️" : "🚫";
+      });
+      themeToggle.addEventListener("click", toggleTheme);
+
+      // clear errors on typing
+      signupFullName.addEventListener("input", () => {
+        signupNameErr.innerHTML = "";
+      });
+      signupPhone.addEventListener("input", () => {
+        signupPhoneErr.innerHTML = "";
+      });
+      signupPassword.addEventListener("input", () => {
+        signupPasswordErr.innerHTML = "";
+      });
+      loginPhone.addEventListener("input", () => {
+        loginPhoneErr.innerHTML = "";
+      });
+      loginPassword.addEventListener("input", () => {
+        loginPasswordErr.innerHTML = "";
+      });
+      signupGenderRadios.forEach((r) =>
+        r.addEventListener("change", () => {
+          signupGenderErr.innerHTML = "";
+        }),
+      );
+
+      // default start: show signup form, progress step1 active
+      initTheme();
+      showSignupForm();
+    </script>
+  </body>
+</html>
