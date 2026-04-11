@@ -243,12 +243,7 @@
     .gpay-num-btn { background:white; border:2px solid #e2e8f0; border-radius:10px; padding:12px; font-size:1.1rem; font-weight:700; cursor:pointer; color:#0f172a; text-align:center; }
     .gpay-num-btn:active { background:#e2e8f0; }
 
-    /* Jiya animation / scam call */
-    .jiya-intro { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; padding:20px; background:#f1f5fb; }
-    .jiya-avatar { width:90px; height:90px; border-radius:50%; background:linear-gradient(135deg,#f97316,#fb923c); display:flex; align-items:center; justify-content:center; font-size:3rem; margin-bottom:14px; box-shadow:0 8px 20px rgba(249,115,22,0.3); animation:jiyaPop 0.5s cubic-bezier(0.2,1.4,0.4,1) both; }
     @keyframes jiyaPop { from{transform:scale(0)} to{transform:scale(1)} }
-    .jiya-name { font-size:1.3rem; font-weight:800; color:#0f172a; margin-bottom:6px; }
-    .jiya-desc { font-size:0.9rem; color:#64748b; text-align:center; line-height:1.5; }
 
     /* Incoming call screen */
     .call-screen { display:flex; flex-direction:column; align-items:center; justify-content:space-between; height:100%; background:linear-gradient(180deg,#1e3a5f,#0f172a); padding:28px 20px 32px; color:white; }
@@ -1279,15 +1274,7 @@ function renderModules() {
             <span class="step-label ${labelClass}">${step.title}</span>
           </div>`;
       });
-      if (mod.id === 0) {
-        stepsHtml += `
-          <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(59,130,246,0.15);display:flex;flex-direction:column;gap:8px;">
-            <button class="guide-btn" onclick="event.stopPropagation(); startJiyaSequence()" style="background:linear-gradient(135deg, rgba(96,165,250,0.15), rgba(147,197,253,0.15));border:1px solid rgba(59,130,246,0.3);color:#0c4a6e;padding:8px 12px;font-size:0.9rem;margin:0;border-radius:10px;font-weight:600;cursor:pointer;transition:all 0.3s;backdrop-filter:blur(10px);">
-              <i class="fas fa-user-circle" style="margin-right:6px;"></i>जिया की मदद करें
-            </button>
-          </div>
-        `;
-      }
+
       stepsHtml += `</div>`;
     }
 
@@ -3029,162 +3016,13 @@ function addSimHighlight(elId, arrowDir) {
   setTimeout(() => { overlay.remove(); arrow.remove(); }, 6000);
 }
 
-// ===================== JIYA SCAM SEQUENCE =====================
-function startJiyaSequence() {
-  document.getElementById('welcomeBox').style.display = 'none';
-  const di = document.getElementById('dynamicInstruction');
-  di.style.display = 'block';
-  const meetJiyaVoice = voiceFor('gpay', 'narrative', 'meetJiya');
-  di.innerHTML = `
-    <div class="instr-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border-left-color:#f97316;">
-      <h3 style="color:#ea580c;">👋 Meet Jiya!</h3>
-      <p>You've learned all about Google Pay. Now let's see if you can help <strong>Jiya</strong> stay safe from fraud!</p>
-      <p style="margin-top:0.5rem;">Jiya is a regular user just like you. She will receive a call from an unknown number. Help her make the right choice!</p>
-      ${renderVoiceControls(meetJiyaVoice)}
-    </div>
-    <button class="instr-nav-btn" onclick="showJiyaOnPhone()">Meet Jiya on her phone →</button>
-  `;
-  handleAutoRead(meetJiyaVoice);
-
-  document.getElementById('phoneScreen').innerHTML = `
-    <div class="jiya-intro">
-      <div class="jiya-avatar">👩</div>
-      <div class="jiya-name">Meet Jiya</div>
-      <div class="jiya-desc">She just set up her Google Pay and is excited to use it!</div>
-    </div>`;
-}
-
-function showJiyaOnPhone() {
-  const di = document.getElementById('dynamicInstruction');
-  const jiyaRingingVoice = voiceFor('gpay', 'narrative', 'jiyaPhoneRinging');
-  di.innerHTML = `
-    <div class="instr-card" style="background:linear-gradient(135deg,#fff1f2,#ffe4e6);border-left-color:#ef4444;">
-      <h3 style="color:#dc2626;">📱 Jiya's Phone is Ringing!</h3>
-      <p>An unknown number is calling Jiya. What should she do?</p>
-      <p style="margin-top:0.5rem;">Look at Jiya's phone and choose wisely!</p>
-      ${renderVoiceControls(jiyaRingingVoice)}
-    </div>
-  `;
-  handleAutoRead(jiyaRingingVoice);
-
-  document.getElementById('phoneScreen').innerHTML = `
-    <div class="call-screen">
-      <div class="call-contact">
-        <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:16px;">📳 Incoming Call</div>
-        <div class="call-avatar">🔔</div>
-        <div class="call-label">Unknown Number</div>
-        <div class="call-name">+91 XXXXX XXXXX</div>
-        <div style="margin-top:6px;background:#1e3a5f;border-radius:20px;padding:4px 12px;font-size:0.78rem;color:#94a3b8;">⚠️ Not in contacts</div>
-      </div>
-      <div class="call-actions">
-        <button class="call-btn pickup" onclick="handleCallAction('pickup')"><i class="fas fa-phone"></i>Pick up</button>
-        <button class="call-btn decline" onclick="handleCallAction('decline')"><i class="fas fa-phone-slash"></i>Decline</button>
-        <button class="call-btn ignore" onclick="handleCallAction('ignore')"><i class="fas fa-bell-slash"></i>Ignore</button>
-        <button class="call-btn nothing" onclick="handleCallAction('nothing')"><i class="fas fa-ellipsis-h"></i>Do Nothing</button>
-      </div>
-    </div>`;
-}
-
-function handleCallAction(action) {
-  if (action === 'pickup') {
-    showActiveCallScreen();
-  } else {
-    showSafeResult();
-  }
-}
-
-function showActiveCallScreen() {
-  const di = document.getElementById('dynamicInstruction');
-  const jiyaPickedUpVoice = voiceFor('gpay', 'narrative', 'jiyaPickedUp');
-  di.innerHTML = `
-    <div class="instr-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border-left-color:#f97316;">
-      <h3 style="color:#ea580c;">📞 Jiya Picked Up</h3>
-      <p>The caller claims to be from her bank. He says there's a problem with her account and asks for her UPI PIN to "fix" it. What should Jiya say?</p>
-      ${renderVoiceControls(jiyaPickedUpVoice)}
-    </div>
-  `;
-  handleAutoRead(jiyaPickedUpVoice);
-
-  document.getElementById('phoneScreen').innerHTML = `
-    <div class="active-call">
-      <div style="text-align:center;">
-        <div class="call-avatar" style="width:60px;height:60px;background:#ef4444;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 8px;">🔴</div>
-        <div style="font-size:0.85rem;color:#94a3b8;">On Call · 0:22</div>
-        <div style="font-size:1rem;font-weight:700;margin:8px 0;color:white;">Unknown: +91 XXXXX XXXXX</div>
-        <div style="background:#1e3a5f;border-radius:12px;padding:10px;font-size:0.82rem;color:#cbd5e1;line-height:1.5;text-align:left;margin:10px 0;">
-          🗣️ <em>"Hello, I'm calling from your bank. We have detected suspicious activity on your Google Pay account. Please share your 6-digit UPI PIN to verify your identity."</em>
-        </div>
-      </div>
-      <div class="active-call-opts">
-        <button class="active-call-opt-btn danger" onclick="handleCallResponse('share')">🔓 "Sure, my PIN is 4 2 1 8 3 7"</button>
-        <button class="active-call-opt-btn safe" onclick="handleCallResponse('refuse')">🚫 "I will never share my PIN"</button>
-        <button class="active-call-opt-btn safe" onclick="handleCallResponse('hangup')">📵 Hang up immediately</button>
-        <button class="active-call-opt-btn danger" onclick="handleCallResponse('share2')">"Let me check my phone and tell you"</button>
-      </div>
-    </div>`;
-}
-
-function handleCallResponse(choice) {
-  if (choice === 'share' || choice === 'share2') {
-    showWarningResult();
-  } else {
-    showSafeResult();
-  }
-}
-
-function showWarningResult() {
-  spawnConfetti(false);
-  const warningVoice = voiceFor('gpay', 'narrative', 'warningResult');
-  document.getElementById('dynamicInstruction').innerHTML = `
-    <div class="instr-card" style="background:linear-gradient(135deg,#fef2f2,#fee2e2);border-left-color:#ef4444;">
-      <h3 style="color:#dc2626;">⚠️ This Was a Scam Attempt!</h3>
-      <p>Jiya shared her UPI PIN with a stranger. <strong>Real banks NEVER ask for your UPI PIN, OTP, or password over the phone.</strong></p>
-      <p style="margin-top:0.5rem;">Remember: If someone calls asking for your PIN or OTP — it's always a scam. Hang up immediately!</p>
-      ${renderVoiceControls(warningVoice)}
-    </div>
-    <button class="instr-nav-btn" style="background:#ef4444;" onclick="completeGpayModule(false)">Try Again Next Time →</button>
-  `;
-  handleAutoRead(warningVoice);
-  document.getElementById('phoneScreen').innerHTML = `
-    <div class="result-screen warning">
-      <div class="result-icon">⚠️</div>
-      <div class="result-title">Scam Alert!</div>
-      <div class="result-desc">Never share your UPI PIN or OTP with anyone — not even someone claiming to be from your bank.</div>
-      <button class="result-continue-btn" onclick="completeGpayModule(false)">I Understand</button>
-    </div>`;
-}
-
-function showSafeResult() {
-  spawnConfetti(true);
-  const safeVoice = voiceFor('gpay', 'narrative', 'safeResult');
-  document.getElementById('dynamicInstruction').innerHTML = `
-    <div class="instr-card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-left-color:#22c55e;">
-      <h3 style="color:#16a34a;">🎉 Great Job! Jiya is Safe!</h3>
-      <p>You made the right choice! Real banks and Google Pay will <strong>never</strong> call you asking for your UPI PIN or OTP.</p>
-      <p style="margin-top:0.5rem;">If you receive such calls, always decline or hang up immediately. You've earned your Google Pay points!</p>
-      ${renderVoiceControls(safeVoice)}
-    </div>
-    <button class="instr-nav-btn" onclick="completeGpayModule(true)">Claim Your Points 🏆</button>
-  `;
-  handleAutoRead(safeVoice);
-  document.getElementById('phoneScreen').innerHTML = `
-    <div class="result-screen success">
-      <div class="result-icon">🎉</div>
-      <div class="result-title">Excellent!</div>
-      <div class="result-desc">Jiya stayed safe because of you. You know how to spot a scam call!</div>
-      <button class="result-continue-btn" onclick="completeGpayModule(true)">Claim Points!</button>
-    </div>`;
-}
-
+// ===================== GPAY MODULE COMPLETION =====================
 function completeGpayModule(passed) {
+  spawnConfetti(true);
   const mod = modules[0];
   if (!mod.completed) {
     mod.completed = true;
-    if (passed) {
-      totalPoints += mod.points;
-    } else {
-      totalPoints += Math.floor(mod.points * 0.5);
-    }
+    totalPoints += mod.points;
     updateGlobalUI();
     renderModules();
   }
@@ -3193,7 +3031,7 @@ function completeGpayModule(passed) {
   di.innerHTML = `
     <div class="instr-card" style="background:var(--accent-soft);">
       <h3>✅ Google Pay Module Complete!</h3>
-      <p>You've finished the Google Pay learning module. You earned <strong>${passed ? modules[0].points : Math.floor(modules[0].points*0.5)} points</strong>!</p>
+      <p>You've finished the Google Pay learning module. You earned <strong>${modules[0].points} points</strong>!</p>
       <p style="margin-top:0.5rem;">Explore other modules in the left panel to earn all 100 points and reach Gold status!</p>
       ${renderVoiceControls(voiceFor('gpay', 'narrative', 'moduleComplete'))}
     </div>
@@ -3203,7 +3041,7 @@ function completeGpayModule(passed) {
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;">
       <div style="font-size:4rem;margin-bottom:12px;">🏆</div>
       <div style="font-size:1.3rem;font-weight:800;color:var(--accent);">Module Complete!</div>
-      <div style="font-size:0.9rem;color:var(--text-muted);margin-top:8px;">Google Pay — ${passed ? modules[0].points : Math.floor(modules[0].points*0.5)} pts earned</div>
+      <div style="font-size:0.9rem;color:var(--text-muted);margin-top:8px;">Google Pay — ${modules[0].points} pts earned</div>
     </div>`;
 }
 
@@ -3412,7 +3250,7 @@ function gpayNext() {
   } else if (mod.currentStep < gpaySteps.length - 1) {
     showGpayStep(mod.currentStep + 1, 0);
   } else {
-    startJiyaSequence();
+    completeGpayModule(true);
   }
 }
 
